@@ -27,7 +27,7 @@ function Row({ person, children }) {
 
 function IconButton({ label, onClick, icon: Icon, tone = 'text-soft hover:bg-surface-2' }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className={`grid size-9 place-items-center rounded-lg ${tone}`}>
+    <button type="button" aria-label={label} title={label} onClick={onClick} className={`grid size-9 place-items-center rounded-lg pointer-coarse:size-11 ${tone}`}>
       <Icon className="size-4" aria-hidden />
     </button>
   );

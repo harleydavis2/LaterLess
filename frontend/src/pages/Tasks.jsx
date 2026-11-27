@@ -39,7 +39,7 @@ export default function Tasks() {
       </div>
 
       {shown.length ? (
-        <ul className="space-y-3">
+        <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
           {shown.map((t) => (
             <TaskCard key={t.id} task={t} />
           ))}

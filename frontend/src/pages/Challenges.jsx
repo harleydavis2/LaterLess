@@ -81,7 +81,7 @@ export default function Challenges() {
           Your challenges
         </h2>
         {live.length ? (
-          <ul className="space-y-3">
+          <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {live.map((c) => (
               <ChallengeCard key={c.id} c={c}>
                 <button
@@ -111,7 +111,7 @@ export default function Challenges() {
           <h2 id="discover-heading" className="mb-3 text-base font-semibold">
             From your friends
           </h2>
-          <ul className="space-y-3">
+          <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {challenges.discover.map((c) => (
               <ChallengeCard key={c.id} c={c}>
                 <button
@@ -132,7 +132,7 @@ export default function Challenges() {
           <h2 id="done-heading" className="mb-3 text-base font-semibold">
             Finished
           </h2>
-          <ul className="space-y-3">
+          <ul className="space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {finished.map((c) => (
               <ChallengeCard key={c.id} c={c}>
                 <p className="mt-3 text-sm text-soft">

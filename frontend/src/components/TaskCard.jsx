@@ -14,7 +14,7 @@ function Action({ icon: Icon, label, onClick, danger }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs pointer-coarse:min-h-11 font-medium ${
         danger ? 'text-danger hover:bg-danger/15' : 'text-soft hover:bg-surface-2'
       }`}
     >
@@ -51,11 +51,13 @@ export default function TaskCard({ task }) {
                   onConfirm: () => completeTask(task),
                 })
           }
-          className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-            done ? 'border-accent bg-accent-strong text-white' : 'border-line-strong hover:border-accent'
-          }`}
+          className="-m-2.5 grid size-11 shrink-0 place-items-center"
         >
-          {done && <Check className="size-3.5" strokeWidth={3} />}
+          <span className={`grid size-6 place-items-center rounded-full border-2 transition-colors ${
+            done ? 'border-accent bg-accent-strong text-white' : 'border-line-strong'
+          }`}>
+            {done && <Check className="size-3.5" strokeWidth={3} />}
+          </span>
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">

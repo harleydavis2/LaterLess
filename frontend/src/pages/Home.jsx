@@ -34,8 +34,8 @@ export default function Home() {
   const insight = dailyInsight({ tasks, sessions, wallet, user });
 
   return (
-    <>
-      <header className="mb-5 flex items-start justify-between gap-3">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[repeat(6,auto)_1fr] lg:items-start lg:gap-x-6">
+      <header className="mb-5 lg:col-span-2 flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
           <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
@@ -50,7 +50,7 @@ export default function Home() {
       </header>
 
       {notices.length > 0 && (
-        <div role="status" className="card mb-4 flex items-start justify-between gap-3 border-accent/40 bg-accent/10 p-3 text-sm">
+        <div role="status" className="card mb-4 lg:col-span-2 flex items-start justify-between gap-3 border-accent/40 bg-accent/10 p-3 text-sm">
           <ul className="space-y-1">
             {notices.map((n) => (
               <li key={n}>{n}</li>
@@ -62,7 +62,7 @@ export default function Home() {
         </div>
       )}
 
-      <section aria-label="Today's progress" className="card mb-3 p-4">
+      <section aria-label="Today's progress" className="card mb-3 p-4 lg:col-start-2 lg:row-start-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-soft">Today's completion</h2>
           <span className="text-2xl font-semibold tabular-nums">{today.percent}%</span>
@@ -72,7 +72,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="insight-heading" className="card mb-6 p-4">
+      <section aria-labelledby="insight-heading" className="card mb-6 p-4 lg:col-start-2 lg:row-start-4">
         <h2 id="insight-heading" className="text-base font-semibold">
           Today
         </h2>
@@ -95,7 +95,7 @@ export default function Home() {
         </a>
       </section>
 
-      <a href="#/focus" className="card mb-6 flex items-center gap-3 p-4 hover:bg-surface-2">
+      <a href="#/focus" className="card mb-6 lg:col-start-2 lg:row-start-5 flex items-center gap-3 p-4 hover:bg-surface-2">
         <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent">
           <Timer className="size-5" aria-hidden />
         </span>
@@ -108,7 +108,7 @@ export default function Home() {
         <ArrowRight className="size-4 text-muted" aria-hidden />
       </a>
 
-      <a href="#/wallet" className="card mb-6 flex items-center gap-3 p-4 hover:bg-surface-2">
+      <a href="#/wallet" className="card mb-6 lg:col-start-2 lg:row-start-6 flex items-center gap-3 p-4 hover:bg-surface-2">
         <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent">
           <Wallet className="size-5" aria-hidden />
         </span>
@@ -119,7 +119,7 @@ export default function Home() {
         <ArrowRight className="size-4 text-muted" aria-hidden />
       </a>
 
-      <section aria-labelledby="today-heading" className="mb-6">
+      <section aria-labelledby="today-heading" className="mb-6 lg:col-start-1 lg:row-span-5 lg:row-start-3">
         <h2 id="today-heading" className="mb-3 text-base font-semibold">
           Today's tasks
         </h2>
@@ -143,7 +143,7 @@ export default function Home() {
         )}
       </section>
 
-      <div className="mb-6 grid grid-cols-2 gap-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:col-start-1 lg:row-start-8">
         <a href="#/tasks" className="btn btn-secondary">
           <ListTodo className="size-4" aria-hidden /> All tasks
         </a>
@@ -152,7 +152,7 @@ export default function Home() {
         </a>
       </div>
 
-      <section aria-labelledby="week-heading" className="card p-4">
+      <section aria-labelledby="week-heading" className="card p-4 lg:col-start-2 lg:row-start-7">
         <h2 id="week-heading" className="text-base font-semibold">
           This week
         </h2>
@@ -170,6 +170,6 @@ export default function Home() {
         </dl>
         <WeeklyChart data={weeklyCompletions(tasks)} height={130} />
       </section>
-    </>
+    </div>
   );
 }

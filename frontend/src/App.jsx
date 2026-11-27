@@ -141,7 +141,7 @@ export default function App() {
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
+      <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 md:ml-56 md:mr-0 md:max-w-3xl md:px-8 md:pt-8 md:pb-10 lg:max-w-5xl">
         {(data.offline || error) && (
           <div role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-warn/15 px-3 py-2 text-sm text-warn">
             <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -163,7 +163,7 @@ export default function App() {
       <BottomNav current={PARENT[page] ?? page} badges={{ circle: data.friends.incoming.length, wallet: data.gifts.incoming.length }} />
 
       {toast && (
-        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-elevated px-4 py-3 text-sm text-white shadow-lg">
+        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md md:right-6 md:bottom-6 md:left-auto md:mx-0 rounded-xl bg-elevated px-4 py-3 text-sm text-white shadow-lg">
           {toast}
         </div>
       )}
