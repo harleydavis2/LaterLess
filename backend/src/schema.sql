@@ -75,6 +75,50 @@ CREATE TABLE IF NOT EXISTS ScreenTimeLogs (
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- One row per pair of people, with user_a < user_b so a pair can never be stored twice.
+CREATE TABLE IF NOT EXISTS Friendships (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  requester_id  INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  recipient_id  INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  user_a        INTEGER NOT NULL,
+  user_b        INTEGER NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted')),
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  accepted_at   TEXT,
+  CHECK (user_a < user_b),
+  CHECK (requester_id != recipient_id),
+  UNIQUE (user_a, user_b)
+);
+
+-- Events a user chose to share. No task titles or notes are stored here.
+CREATE TABLE IF NOT EXISTS Activity (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  type        TEXT NOT NULL CHECK (type IN ('task_completed', 'focus_session', 'challenge_joined', 'challenge_completed')),
+  amount      INTEGER,                 -- minutes, for focus sessions
+  ref_id      INTEGER,                 -- task / session / challenge id; one event per thing
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_activity_once ON Activity(user_id, type, ref_id) WHERE ref_id IS NOT NULL;
+-- A gift of earned minutes. The minutes sit in the sender's 'reserved' bucket while it is pending.
+CREATE TABLE IF NOT EXISTS Gifts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_id     INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  recipient_id  INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  amount        INTEGER NOT NULL CHECK (amount > 0),
+  message       TEXT,
+  status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined', 'cancelled', 'expired')),
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  expires_at    TEXT NOT NULL,
+  resolved_at   TEXT,
+  CHECK (sender_id != recipient_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_gifts_sender ON Gifts(sender_id);
+CREATE INDEX IF NOT EXISTS idx_gifts_recipient ON Gifts(recipient_id);
+CREATE INDEX IF NOT EXISTS idx_friend_a ON Friendships(user_a);
+CREATE INDEX IF NOT EXISTS idx_friend_b ON Friendships(user_b);
 CREATE INDEX IF NOT EXISTS idx_usage_user ON ScreenTimeLogs(user_id);
 CREATE INDEX IF NOT EXISTS idx_wallet_user ON WalletTransactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_user ON Tasks(user_id);

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { recordActivity } from '../social.js';
 
 export const ownsTask = (db, taskId, userId) => db.prepare('SELECT 1 FROM Tasks WHERE id = ? AND user_id = ?').get(taskId, userId);
 
@@ -28,6 +29,7 @@ export default function sessionRoutes(db) {
     const { lastInsertRowid } = db
       .prepare('INSERT INTO FocusSessions (task_id, start_time, end_time, duration) VALUES (?, ?, ?, ?)')
       .run(task_id, new Date(start).toISOString(), new Date(end).toISOString(), duration);
+    recordActivity(db, req.user, 'focus_session', { amount: Math.max(1, Math.round(duration / 60)), refId: Number(lastInsertRowid) });
     res.status(201).json(db.prepare('SELECT * FROM FocusSessions WHERE id = ?').get(lastInsertRowid));
   });
 

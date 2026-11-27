@@ -68,8 +68,10 @@ async function getWithCache(path) {
 
 export async function loadAll() {
   const user = await getWithCache('/user');
-  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, usageLog: [], offline: user.offline };
-  const [tasks, sessions, logs, wallet, usage] = await Promise.all(['/tasks', '/sessions', '/logs', '/wallet', '/usage?days=14'].map(getWithCache));
+  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, usageLog: [], friends: { friends: [], incoming: [], outgoing: [] }, activity: [], gifts: { incoming: [], outgoing: [], recent: [] }, offline: user.offline };
+  const [tasks, sessions, logs, wallet, usage, friends, activity, gifts] = await Promise.all(
+    ['/tasks', '/sessions', '/logs', '/wallet', '/usage?days=14', '/friends', '/activity', '/gifts'].map(getWithCache)
+  );
   return {
     user: user.data,
     tasks: tasks.data,
@@ -77,7 +79,10 @@ export async function loadAll() {
     logs: logs.data,
     wallet: wallet.data,
     usageLog: usage.data,
-    offline: [user, tasks, sessions, logs, wallet, usage].some((r) => r.offline),
+    friends: friends.data,
+    activity: activity.data,
+    gifts: gifts.data,
+    offline: [user, tasks, sessions, logs, wallet, usage, friends, activity, gifts].some((r) => r.offline),
   };
 }
 
@@ -97,4 +102,11 @@ export const api = {
   // The key makes a repeated tap or retry spend only once.
   spendTime: (body, key) => request('/usage/spend', 'POST', body, { 'Idempotency-Key': key }),
   logUsage: (body) => request('/usage', 'POST', body),
+  createGift: (gift) => request('/gifts', 'POST', gift),
+  acceptGift: (id) => request(`/gifts/${id}/accept`, 'POST'),
+  declineGift: (id) => request(`/gifts/${id}/decline`, 'POST'),
+  cancelGift: (id) => request(`/gifts/${id}/cancel`, 'POST'),
+  addFriend: (username) => request('/friends', 'POST', { username }),
+  acceptFriend: (id) => request(`/friends/${id}/accept`, 'POST'),
+  removeFriend: (id) => request(`/friends/${id}`, 'DELETE'), // decline, cancel or remove
 };

@@ -160,7 +160,7 @@ export default function App() {
         <Page />
       </div>
 
-      <BottomNav current={PARENT[page] ?? page} />
+      <BottomNav current={PARENT[page] ?? page} badges={{ circle: data.friends.incoming.length, wallet: data.gifts.incoming.length }} />
 
       {toast && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-elevated px-4 py-3 text-sm text-white shadow-lg">

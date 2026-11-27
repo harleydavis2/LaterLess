@@ -33,3 +33,8 @@ export const TX_TYPES = {
   GIFT_CANCELLED: 'Gift cancelled',
   GIFT_EXPIRED: 'Gift expired',
 };
+
+// Must match backend/src/economy.js.
+export const GIFT_MIN = 5;
+export const GIFT_MAX = 60;
+export const GIFT_EXPIRY_HOURS = 48;

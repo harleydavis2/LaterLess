@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Minus, Wallet as WalletIcon } from 'lucide-react';
+import { Check, Gift, Minus, Wallet as WalletIcon, X } from 'lucide-react';
 import { useApp } from '../App.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { TX_TYPES } from '../lib/constants.js';
 import Modal from '../components/Modal.jsx';
 import UseTimeForm from '../components/UseTimeForm.jsx';
+import GiftForm from '../components/GiftForm.jsx';
+import { GIFT_MIN } from '../lib/constants.js';
+import { api } from '../api.js';
 
 const dayLabel = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+const expiry = (iso) => {
+  const hours = Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 36e5));
+  return hours > 1 ? `Expires in ${hours} hours` : 'Expires within the hour';
+};
 const timeLabel = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 function Small({ label, value }) {
@@ -31,11 +38,25 @@ export function Amount({ tx }) {
 }
 
 export default function Wallet() {
-  const { wallet, reload, setToast } = useApp();
-  const [sheet, setSheet] = useState(null); // null | 'spend' | 'log'
+  const { wallet, gifts, friends, act, reload, setToast } = useApp();
+  const [sheet, setSheet] = useState(null); // null | 'spend' | 'log' | 'gift'
   const b = wallet.balances;
   const u = wallet.usage;
   const pct = Math.min(100, Math.round((u.total / u.limit) * 100));
+
+  // Accept, decline or cancel. If the gift was settled some other way meanwhile, say so instead of claiming success.
+  const answer = async (gift, call, expected) => {
+    const res = await act(() => call(gift.id));
+    if (!res) return;
+    if (res.status !== expected) return setToast(`This gift is no longer waiting. It was ${res.status}.`);
+    setToast(
+      expected === 'accepted'
+        ? `Gift accepted. ${gift.amount} minutes were added to your wallet.`
+        : expected === 'declined'
+          ? 'Gift declined.'
+          : 'Gift cancelled. Your minutes are back in your wallet.'
+    );
+  };
 
   // Group the history by local day, newest first.
   const days = [];
@@ -66,10 +87,70 @@ export default function Wallet() {
           <Minus className="size-4" aria-hidden /> Use time
         </button>
         {b.available < 1 && <p className="-mt-1 text-center text-xs text-muted">Complete a task to earn minutes you can use.</p>}
+        <button type="button" className="btn btn-secondary" disabled={b.available < GIFT_MIN || !friends.friends.length} onClick={() => setSheet('gift')}>
+          <Gift className="size-4" aria-hidden /> Gift time
+        </button>
+        {!friends.friends.length ? (
+          <p className="-mt-1 text-center text-xs text-muted">
+            Add a friend in <a href="#/circle" className="underline">Circle</a> to gift minutes.
+          </p>
+        ) : (
+          b.available < GIFT_MIN && <p className="-mt-1 text-center text-xs text-muted">You need at least {GIFT_MIN} available minutes to gift.</p>
+        )}
         <button type="button" className="text-sm text-muted hover:text-text" onClick={() => setSheet('log')}>
           Log time I already spent
         </button>
       </div>
+
+      {gifts.incoming.length > 0 && (
+        <section aria-labelledby="inbox-heading" className="mb-6">
+          <h2 id="inbox-heading" className="mb-3 text-base font-semibold">
+            Gift inbox
+          </h2>
+          <ul className="space-y-2">
+            {gifts.incoming.map((g) => (
+              <li key={g.id} className="card p-4">
+                <p className="font-medium">
+                  {g.other.name} sent you {g.amount} min
+                </p>
+                {g.message && <p className="mt-1 text-sm text-soft">“{g.message}”</p>}
+                <p className="mt-1 text-xs text-muted">{expiry(g.expires_at)}</p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <button type="button" className="btn btn-secondary" onClick={() => answer(g, api.declineGift, 'declined')}>
+                    <X className="size-4" aria-hidden /> Decline
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={() => answer(g, api.acceptGift, 'accepted')}>
+                    <Check className="size-4" aria-hidden /> Accept
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {gifts.outgoing.length > 0 && (
+        <section aria-labelledby="sent-heading" className="mb-6">
+          <h2 id="sent-heading" className="mb-3 text-base font-semibold">
+            Sent, waiting for a reply
+          </h2>
+          <ul className="card divide-y divide-line">
+            {gifts.outgoing.map((g) => (
+              <li key={g.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {g.amount} min to {g.other.name}
+                  </p>
+                  <p className="text-xs text-muted">Reserved · {expiry(g.expires_at)}</p>
+                </div>
+                <button type="button" className="btn btn-secondary px-3 py-1.5" onClick={() => answer(g, api.cancelGift, 'cancelled')}>
+                  Cancel
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="usage-heading" className="card mb-6 p-4">
         <div className="flex items-baseline justify-between">
@@ -113,8 +194,20 @@ export default function Wallet() {
         <EmptyState icon={WalletIcon} title="Nothing here yet" text="Finish a task that has a reward and your minutes show up here." />
       )}
 
-      <Modal open={!!sheet} onClose={() => setSheet(null)} title={sheet === 'spend' ? 'Use scrolling time' : 'Log time already spent'}>
-        {sheet && (
+      <Modal open={!!sheet} onClose={() => setSheet(null)} title={sheet === 'spend' ? 'Use scrolling time' : sheet === 'gift' ? 'Gift time' : 'Log time already spent'}>
+        {sheet === 'gift' && (
+          <GiftForm
+            wallet={wallet}
+            friends={friends.friends}
+            onCancel={() => setSheet(null)}
+            onDone={async (message) => {
+              await reload();
+              setSheet(null);
+              setToast(message);
+            }}
+          />
+        )}
+        {(sheet === 'spend' || sheet === 'log') && (
           <UseTimeForm
             mode={sheet}
             wallet={wallet}

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { STATUSES, transaction } from '../db.js';
 import { REWARD_MAX, REWARD_MIN } from '../economy.js';
 import { awardTask } from '../wallet.js';
+import { recordActivity } from '../social.js';
 
 const FIELDS = ['title', 'description', 'due_date', 'estimated_duration', 'status', 'reward_minutes'];
 
@@ -56,6 +57,7 @@ export default function taskRoutes(db) {
           t.status === 'completed' ? new Date().toISOString() : null
         );
       const created = find(lastInsertRowid, req.user.id);
+      if (created.status === 'completed') recordActivity(db, req.user, 'task_completed', { refId: created.id });
       return { reward: awardTask(db, req.user, created), task: find(lastInsertRowid, req.user.id) };
     });
     res.status(201).json({ ...task, reward });
@@ -77,6 +79,7 @@ export default function taskRoutes(db) {
         `UPDATE Tasks SET title = ?, description = ?, due_date = ?, estimated_duration = ?, status = ?, reward_minutes = ?, completed_at = ?
          WHERE id = ?`
       ).run(t.title.trim(), t.description?.trim() || null, t.due_date, t.estimated_duration, t.status, t.reward_minutes, completedAt, existing.id);
+      if (existing.status !== 'completed' && t.status === 'completed') recordActivity(db, req.user, 'task_completed', { refId: existing.id });
       // Un-completing never takes the reward back, and re-completing never pays it again (rewarded_at stays set).
       return { reward: awardTask(db, req.user, find(existing.id, req.user.id)), task: find(existing.id, req.user.id) };
     });
