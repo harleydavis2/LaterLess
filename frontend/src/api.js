@@ -68,9 +68,9 @@ async function getWithCache(path) {
 
 export async function loadAll() {
   const user = await getWithCache('/user');
-  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, usageLog: [], friends: { friends: [], incoming: [], outgoing: [] }, activity: [], gifts: { incoming: [], outgoing: [], recent: [] }, offline: user.offline };
-  const [tasks, sessions, logs, wallet, usage, friends, activity, gifts] = await Promise.all(
-    ['/tasks', '/sessions', '/logs', '/wallet', '/usage?days=14', '/friends', '/activity', '/gifts'].map(getWithCache)
+  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, usageLog: [], friends: { friends: [], incoming: [], outgoing: [] }, activity: [], gifts: { incoming: [], outgoing: [], recent: [] }, challenges: { mine: [], discover: [] }, offline: user.offline };
+  const [tasks, sessions, logs, wallet, usage, friends, activity, gifts, challenges] = await Promise.all(
+    ['/tasks', '/sessions', '/logs', '/wallet', '/usage?days=14', '/friends', '/activity', '/gifts', '/challenges'].map(getWithCache)
   );
   return {
     user: user.data,
@@ -82,7 +82,8 @@ export async function loadAll() {
     friends: friends.data,
     activity: activity.data,
     gifts: gifts.data,
-    offline: [user, tasks, sessions, logs, wallet, usage, friends, activity, gifts].some((r) => r.offline),
+    challenges: challenges.data,
+    offline: [user, tasks, sessions, logs, wallet, usage, friends, activity, gifts, challenges].some((r) => r.offline),
   };
 }
 
@@ -106,6 +107,9 @@ export const api = {
   acceptGift: (id) => request(`/gifts/${id}/accept`, 'POST'),
   declineGift: (id) => request(`/gifts/${id}/decline`, 'POST'),
   cancelGift: (id) => request(`/gifts/${id}/cancel`, 'POST'),
+  createChallenge: (c) => request('/challenges', 'POST', c),
+  joinChallenge: (id) => request(`/challenges/${id}/join`, 'POST'),
+  leaveChallenge: (id) => request(`/challenges/${id}/leave`, 'POST'),
   addFriend: (username) => request('/friends', 'POST', { username }),
   acceptFriend: (id) => request(`/friends/${id}/accept`, 'POST'),
   removeFriend: (id) => request(`/friends/${id}`, 'DELETE'), // decline, cancel or remove

@@ -12,6 +12,7 @@ import usageRoutes from './routes/usage.js';
 import friendRoutes from './routes/friends.js';
 import activityRoutes from './routes/activity.js';
 import giftRoutes from './routes/gifts.js';
+import challengeRoutes from './routes/challenges.js';
 
 const DIST = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
 
@@ -39,6 +40,7 @@ export function createApp(db) {
   app.use('/api/friends', requireAuth(db), friendRoutes(db));
   app.use('/api/activity', requireAuth(db), activityRoutes(db));
   app.use('/api/gifts', requireAuth(db), giftRoutes(db));
+  app.use('/api/challenges', requireAuth(db), challengeRoutes(db));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   // After `npm run build` in frontend/, serve the PWA from the same origin.

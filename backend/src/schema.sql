@@ -117,6 +117,27 @@ CREATE TABLE IF NOT EXISTS Gifts (
 
 CREATE INDEX IF NOT EXISTS idx_gifts_sender ON Gifts(sender_id);
 CREATE INDEX IF NOT EXISTS idx_gifts_recipient ON Gifts(recipient_id);
+-- Optional shared goals. Progress is calculated from members' tasks and focus sessions, never stored.
+CREATE TABLE IF NOT EXISTS Challenges (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  creator_id  INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  title       TEXT NOT NULL,
+  goal_type   TEXT NOT NULL CHECK (goal_type IN ('tasks_completed', 'focus_minutes', 'focus_sessions')),
+  target      INTEGER NOT NULL CHECK (target BETWEEN 1 AND 10000),
+  scope       TEXT NOT NULL CHECK (scope IN ('group', 'each')),  -- group: one shared total; each: everyone has their own target
+  start_date  TEXT NOT NULL,                                     -- local dates, YYYY-MM-DD, inclusive
+  end_date    TEXT NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS ChallengeMembers (
+  challenge_id  INTEGER NOT NULL REFERENCES Challenges(id) ON DELETE CASCADE,
+  user_id       INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  joined_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  PRIMARY KEY (challenge_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_members_user ON ChallengeMembers(user_id);
 CREATE INDEX IF NOT EXISTS idx_friend_a ON Friendships(user_a);
 CREATE INDEX IF NOT EXISTS idx_friend_b ON Friendships(user_b);
 CREATE INDEX IF NOT EXISTS idx_usage_user ON ScreenTimeLogs(user_id);
