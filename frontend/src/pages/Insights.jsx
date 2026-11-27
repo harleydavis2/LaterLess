@@ -3,6 +3,8 @@ import { useApp } from '../App.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { PlannedActualChart, WeeklyChart } from '../components/Charts.jsx';
 import { formatDuration, insights } from '../lib/stats.js';
+import { weeklyReport } from '../lib/insights.js';
+import GoalsForm from '../components/GoalsForm.jsx';
 
 function Stat({ label, value, hint, small }) {
   return (
@@ -24,22 +26,60 @@ function Section({ title, children }) {
 }
 
 export default function Insights() {
-  const { tasks, sessions, logs } = useApp();
+  const { tasks, sessions, logs, wallet, usageLog, user, reload, setToast } = useApp();
 
   if (!tasks.length)
     return (
       <>
-        <h1 className="mb-5 text-2xl font-semibold tracking-tight">Insights</h1>
+        <h1 className="mb-5 text-2xl font-semibold tracking-tight">Weekly report</h1>
         <EmptyState icon={BarChart3} title="No data yet" text="Add tasks, time your focus sessions and log delays — your stats will show up here." />
       </>
     );
 
   const s = insights({ tasks, sessions, logs });
+  const w = weeklyReport({ tasks, sessions, logs, wallet, usageLog, user });
+  const maxUsage = Math.max(w.screenLimit, ...w.usageByDay.map((d) => d.minutes));
+  const range = `${new Date(`${w.start}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${new Date(`${w.end}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
   const maxReason = s.reasonCounts[0]?.count ?? 1;
 
   return (
     <>
-      <h1 className="mb-5 text-2xl font-semibold tracking-tight">Insights</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Weekly report</h1>
+      <p className="mb-4 text-sm text-muted">{range}</p>
+
+      <section className="card mb-4 p-4">
+        <p className="text-sm text-soft">{w.message}</p>
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-center">
+          {[
+            ['Tasks', w.taskGoal ? `${w.tasksCompleted} / ${w.taskGoal}` : w.tasksCompleted],
+            ['Focus', formatDuration(w.focusMinutes * 60)],
+            ['Earned', `${w.earned} min`],
+            ['Used', `${w.used} min`],
+            ['Gifted', `${w.gifted} min`],
+            ['Received', `${w.received} min`],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-xl bg-surface-2 py-2">
+              <dt className="text-xs text-muted">{label}</dt>
+              <dd className="font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Section title="Screen time by day">
+        <ul className="space-y-2">
+          {w.usageByDay.map((d) => (
+            <li key={d.date} className="flex items-center gap-3 text-sm">
+              <span className="w-9 text-muted">{d.label}</span>
+              <div className="h-2 flex-1 rounded-full bg-surface-2">
+                <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(d.minutes / maxUsage) * 100}%` }} />
+              </div>
+              <span className="w-14 text-right tabular-nums">{d.minutes} min</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-muted">Your limit is {w.screenLimit} min a day. Self-reported, so it shows only what you logged or used from your wallet.</p>
+      </Section>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Stat label="Tasks completed" value={s.completed} />
@@ -107,6 +147,22 @@ export default function Insights() {
         ) : (
           <EmptyState icon={Hourglass} title="No delays logged" text="Every time you put a task off, log why. Patterns appear quickly." />
         )}
+      </section>
+
+      <section aria-labelledby="goals-heading" className="card mt-6 p-4">
+        <h2 id="goals-heading" className="mb-1 text-base font-semibold">
+          Set new goals
+        </h2>
+        <p className="mb-4 text-sm text-muted">Adjust your goals for the week ahead. Realistic beats ambitious.</p>
+        <GoalsForm
+          user={user}
+          submitLabel="Save and start the week"
+          onSaved={async () => {
+            await reload();
+            setToast('Goals saved. Have a good week.');
+            location.hash = '#/home';
+          }}
+        />
       </section>
     </>
   );
