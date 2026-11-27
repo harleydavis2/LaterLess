@@ -30,7 +30,7 @@ export default function Tasks() {
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
             className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === value ? 'border-teal-700 bg-teal-700 text-white' : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+              filter === value ? 'border-accent bg-accent-strong text-white' : 'border-line bg-surface text-soft hover:bg-surface-2'
             }`}
           >
             {label} <span className="tabular-nums opacity-70">{count(value)}</span>

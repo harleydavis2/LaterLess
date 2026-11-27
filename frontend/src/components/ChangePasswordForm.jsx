@@ -46,9 +46,9 @@ export default function ChangePasswordForm({ onDone }) {
           />
         </div>
       ))}
-      <p className="text-xs text-stone-500">At least 8 characters. You'll stay signed in here; other devices are signed out.</p>
+      <p className="text-xs text-muted">At least 8 characters. You'll stay signed in here; other devices are signed out.</p>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

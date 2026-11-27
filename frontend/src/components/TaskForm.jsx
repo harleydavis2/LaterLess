@@ -37,7 +37,7 @@ export default function TaskForm({ task, onSave, onCancel }) {
       </div>
       <div>
         <label htmlFor="description" className="label">
-          Description <span className="font-normal text-stone-400">(optional)</span>
+          Description <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea id="description" className="input resize-none" rows={2} maxLength={1000} value={values.description} onChange={set('description')} />
       </div>
@@ -81,7 +81,7 @@ export default function TaskForm({ task, onSave, onCancel }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

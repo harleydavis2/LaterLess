@@ -16,11 +16,11 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
-function Stat({ label, value, tone = 'text-stone-900' }) {
+function Stat({ label, value, tone = 'text-text' }) {
   return (
     <div className="card px-3 py-3">
       <p className={`text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
-      <p className="mt-0.5 text-xs text-stone-500">{label}</p>
+      <p className="mt-0.5 text-xs text-muted">{label}</p>
     </div>
   );
 }
@@ -51,7 +51,7 @@ export default function Home() {
     <>
       <header className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-stone-500">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <p className="text-sm text-muted">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
           <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
             {greeting()}, {user.name}
           </h1>
@@ -64,7 +64,7 @@ export default function Home() {
             type="button"
             onClick={() => setProfileOpen(true)}
             aria-label="Profile and sign out"
-            className="grid size-10 place-items-center rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
+            className="grid size-10 place-items-center rounded-xl border border-line bg-surface text-soft hover:bg-surface-2"
           >
             <CircleUserRound className="size-5" />
           </button>
@@ -73,18 +73,18 @@ export default function Home() {
 
       <section aria-label="Today's progress" className="card mb-3 p-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-medium text-stone-600">Today's completion</h2>
+          <h2 className="text-sm font-medium text-soft">Today's completion</h2>
           <span className="text-2xl font-semibold tabular-nums">{today.percent}%</span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow={today.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Today's completion">
-          <div className="h-full rounded-full bg-teal-700 transition-[width]" style={{ width: `${today.percent}%` }} />
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={today.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Today's completion">
+          <div className="h-full rounded-full bg-accent-strong transition-[width]" style={{ width: `${today.percent}%` }} />
         </div>
       </section>
 
       <div className="mb-6 grid grid-cols-3 gap-3">
         <Stat label="Planned today" value={today.planned} />
-        <Stat label="Completed" value={today.completed} tone="text-teal-700" />
-        <Stat label="Delayed" value={today.delayed} tone={today.delayed ? 'text-amber-700' : 'text-stone-900'} />
+        <Stat label="Completed" value={today.completed} tone="text-accent" />
+        <Stat label="Delayed" value={today.delayed} tone={today.delayed ? 'text-warn' : 'text-text'} />
       </div>
 
       <section aria-labelledby="today-heading" className="mb-6">
@@ -121,8 +121,8 @@ export default function Home() {
             ['Focused', formatDuration(week.focusSeconds)],
             ['Delays', week.delays],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl bg-stone-50 py-2">
-              <dt className="text-xs text-stone-500">{label}</dt>
+            <div key={label} className="rounded-xl bg-bg py-2">
+              <dt className="text-xs text-muted">{label}</dt>
               <dd className="font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
@@ -133,8 +133,8 @@ export default function Home() {
       <Modal open={profileOpen} onClose={closeProfile} title="Your profile">
         {profileOpen && (
           <>
-            <p className="mb-4 text-sm text-stone-500">
-              Signed in as <span className="font-medium text-stone-800">{user.email}</span>
+            <p className="mb-4 text-sm text-muted">
+              Signed in as <span className="font-medium text-text">{user.email}</span>
             </p>
             <ProfileForm
               initialName={user.name}
@@ -144,7 +144,7 @@ export default function Home() {
                 setProfileOpen(false);
               }}
             />
-            <div className="mt-5 border-t border-stone-100 pt-4">
+            <div className="mt-5 border-t border-line pt-4">
               {changingPassword ? (
                 <ChangePasswordForm
                   onDone={() => {

@@ -112,7 +112,7 @@ export default function App() {
     <AppContext.Provider value={ctx}>
       <div className="mx-auto min-h-dvh max-w-lg px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28">
         {(data.offline || error) && (
-          <div role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <div role="status" className="mb-4 flex items-start gap-2 rounded-xl bg-warn/15 px-3 py-2 text-sm text-warn">
             <WifiOff className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               {data.offline
@@ -127,7 +127,7 @@ export default function App() {
       <BottomNav current={page} />
 
       {toast && (
-        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-stone-900 px-4 py-3 text-sm text-white shadow-lg">
+        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-elevated px-4 py-3 text-sm text-white shadow-lg">
           {toast}
         </div>
       )}

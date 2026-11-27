@@ -42,7 +42,7 @@ async function request(path, method = 'GET', body) {
     // fetch only rejects when no response arrived: either the device is offline or the server is unreachable.
     throw new ApiError(
       navigator.onLine
-        ? "Couldn't reach the LaterLess server. Nothing was saved — please try again in a moment."
+        ? "Couldn't reach the ProcrastiTrack server. Nothing was saved — please try again in a moment."
         : "You're offline. Nothing was saved — try again when you're connected.",
       { offline: true }
     );

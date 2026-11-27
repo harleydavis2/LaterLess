@@ -1,4 +1,4 @@
-# LaterLess – Procrastination Tracker (PWA)
+# ProcrastiTrack – Make time count (PWA)
 
 A small mobile-first web app for students: plan daily tasks, time focused work, log **why** you delay tasks, and see weekly statistics.
 

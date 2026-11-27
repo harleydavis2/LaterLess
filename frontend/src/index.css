@@ -1,38 +1,60 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bg: #0f0e14;
+  --color-surface: #1a1824;
+  --color-surface-2: #25213a;
+  --color-elevated: #2d2848;
+  --color-line: #332e4a;
+  --color-line-strong: #4a4466;
+  --color-text: #ece9f6;
+  --color-soft: #c5c0da;
+  --color-muted: #9d97b5;
+  --color-accent: #b8a4ff;
+  --color-accent-strong: #6d4fe0;
+  --color-accent-hover: #5b3ec8;
+  --color-success: #6fcf97;
+  --color-warn: #f0b45a;
+  --color-info: #7cc4f0;
+  --color-danger: #f2777a;
+  --color-danger-strong: #c93c47;
+  --color-danger-hover: #a92f39;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
   }
   body {
-    @apply bg-stone-50 text-stone-900 antialiased;
+    @apply bg-bg text-text antialiased;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-teal-700;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-line bg-surface shadow-sm;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-teal-700 text-white hover:bg-teal-800;
+    @apply bg-accent-strong text-white hover:bg-accent-hover;
   }
   .btn-secondary {
-    @apply border border-stone-200 bg-white text-stone-700 hover:bg-stone-100;
+    @apply border border-line-strong bg-surface text-soft hover:bg-surface-2;
   }
   .btn-danger {
-    @apply bg-red-600 text-white hover:bg-red-700;
+    @apply bg-danger-strong text-white hover:bg-danger-hover;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-stone-700;
+    @apply mb-1.5 block text-sm font-medium text-soft;
   }
   .input {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20;
+    @apply w-full rounded-xl border border-line-strong bg-surface-2 px-3 py-2.5 text-base text-text placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
   }
 }

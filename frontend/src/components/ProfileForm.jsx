@@ -26,7 +26,7 @@ export default function ProfileForm({ initialName = '', submitLabel, onSaved }) 
       </label>
       <input id="name" className="input" required maxLength={50} autoFocus autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}

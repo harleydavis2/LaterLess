@@ -22,7 +22,7 @@ export default function Modal({ open, onClose, title, children }) {
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="modal-title"
-      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full overflow-y-auto max-w-none rounded-t-3xl bg-white p-0 text-stone-900 shadow-xl backdrop:bg-stone-900/40 sm:mb-auto sm:max-w-md sm:rounded-2xl"
+      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full overflow-y-auto max-w-none rounded-t-3xl bg-surface p-0 text-text shadow-xl backdrop:bg-black/60 sm:mb-auto sm:max-w-md sm:rounded-2xl"
     >
       {open && (
         <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -30,7 +30,7 @@ export default function Modal({ open, onClose, title, children }) {
             <h2 id="modal-title" className="text-lg font-semibold">
               {title}
             </h2>
-            <button type="button" onClick={onClose} aria-label="Close" className="-m-1 rounded-lg p-1 text-stone-500 hover:bg-stone-100">
+            <button type="button" onClick={onClose} aria-label="Close" className="-m-1 rounded-lg p-1 text-muted hover:bg-surface-2">
               <X className="size-5" />
             </button>
           </div>

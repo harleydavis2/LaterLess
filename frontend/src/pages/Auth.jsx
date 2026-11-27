@@ -35,12 +35,12 @@ export default function Auth({ onDone }) {
       <div className="text-center">
         <img src="/icons/icon-192.png" alt="" className="mx-auto size-14 rounded-2xl" />
         <h1 className="mt-4 text-2xl font-semibold tracking-tight">{signup ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="mt-1.5 text-sm text-stone-500">
-          {signup ? 'Track what you put off, and why.' : 'Sign in to see your tasks and progress.'}
+        <p className="mt-1.5 text-sm text-muted">
+          Make time count. Plan a task, focus on what matters and earn your scroll time.
         </p>
       </div>
 
-      <div role="group" aria-label="Choose sign in or sign up" className="mt-8 mb-6 grid grid-cols-2 rounded-xl bg-stone-100 p-1 text-sm font-medium">
+      <div role="group" aria-label="Choose sign in or sign up" className="mt-8 mb-6 grid grid-cols-2 rounded-xl bg-surface-2 p-1 text-sm font-medium">
         {[
           ['signin', 'Sign in'],
           ['signup', 'Sign up'],
@@ -50,7 +50,7 @@ export default function Auth({ onDone }) {
             type="button"
             aria-pressed={mode === m}
             onClick={() => switchTo(m)}
-            className={`rounded-lg py-2 transition-colors ${mode === m ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-800'}`}
+            className={`rounded-lg py-2 transition-colors ${mode === m ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text'}`}
           >
             {label}
           </button>
@@ -98,19 +98,19 @@ export default function Auth({ onDone }) {
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-stone-500 hover:text-stone-800"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted hover:text-text"
             >
               {showPassword ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
             </button>
           </div>
           {signup && (
-            <p id="password-hint" className="mt-1.5 text-xs text-stone-500">
+            <p id="password-hint" className="mt-1.5 text-xs text-muted">
               At least 8 characters.
             </p>
           )}
         </div>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -119,9 +119,9 @@ export default function Auth({ onDone }) {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-stone-500">
-        {signup ? 'Already have an account? ' : 'New to LaterLess? '}
-        <button type="button" className="font-medium text-teal-700 hover:underline" onClick={() => switchTo(signup ? 'signin' : 'signup')}>
+      <p className="mt-6 text-center text-sm text-muted">
+        {signup ? 'Already have an account? ' : 'New to ProcrastiTrack? '}
+        <button type="button" className="font-medium text-accent hover:underline" onClick={() => switchTo(signup ? 'signin' : 'signup')}>
           {signup ? 'Sign in' : 'Create an account'}
         </button>
       </p>

@@ -103,12 +103,12 @@ export default function Focus() {
     <>
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Focus</h1>
-        <p className="mt-0.5 text-sm text-stone-500">Pick one task and work on it. The timer keeps going if you refresh.</p>
+        <p className="mt-0.5 text-sm text-muted">Pick one task and work on it. The timer keeps going if you refresh.</p>
       </header>
 
       {timer ? (
         <section className="card p-6 text-center" aria-label="Focus timer">
-          <p className="text-sm text-stone-500">{timer.runningSince ? 'Focusing on' : 'Paused'}</p>
+          <p className="text-sm text-muted">{timer.runningSince ? 'Focusing on' : 'Paused'}</p>
           <p className="mt-1 font-medium break-words">{timerTask ? timerTask.title : 'This task was deleted'}</p>
           <p className="my-6 text-5xl font-semibold tabular-nums tracking-tight sm:text-6xl" role="timer" aria-live="off">
             {clock(elapsed)}
@@ -129,14 +129,14 @@ export default function Focus() {
               </button>
             </div>
           )}
-          <button className="btn mt-3 text-stone-500 hover:bg-stone-100" onClick={discard} disabled={saving}>
+          <button className="btn mt-3 text-muted hover:bg-surface-2" onClick={discard} disabled={saving}>
             <Trash2 className="size-4" aria-hidden /> Discard session
           </button>
         </section>
       ) : openTasks.length ? (
         <section className="card p-5" aria-label="Start a focus session">
           {saved && (
-            <div role="status" className="mb-5 rounded-xl bg-teal-50 p-4 text-sm text-teal-900">
+            <div role="status" className="mb-5 rounded-xl bg-accent/15 p-4 text-sm text-accent">
               <p className="flex items-center gap-2 font-medium">
                 <CircleCheck className="size-4" aria-hidden /> Saved {formatDuration(saved.seconds)} on “{saved.task?.title}”
               </p>
@@ -183,21 +183,21 @@ export default function Focus() {
           Recent sessions
         </h2>
         {sessions.length ? (
-          <ul className="card divide-y divide-stone-100">
+          <ul className="card divide-y divide-line">
             {sessions.slice(0, 8).map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{s.task_title}</p>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-muted">
                     {new Date(s.start_time).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
                   </p>
                 </div>
-                <span className="shrink-0 font-medium tabular-nums text-teal-700">{formatDuration(s.duration)}</span>
+                <span className="shrink-0 font-medium tabular-nums text-accent">{formatDuration(s.duration)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-stone-500">No sessions yet. Your saved focus sessions will appear here.</p>
+          <p className="text-sm text-muted">No sessions yet. Your saved focus sessions will appear here.</p>
         )}
       </section>
     </>

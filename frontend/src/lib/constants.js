@@ -9,8 +9,8 @@ export const REASONS = [
 ];
 
 export const STATUSES = {
-  pending: { label: 'Pending', badge: 'bg-stone-100 text-stone-700' },
-  in_progress: { label: 'In progress', badge: 'bg-sky-50 text-sky-700' },
-  completed: { label: 'Completed', badge: 'bg-teal-50 text-teal-700' },
-  delayed: { label: 'Delayed', badge: 'bg-amber-50 text-amber-800' },
+  pending: { label: 'Pending', badge: 'bg-surface-2 text-soft' },
+  in_progress: { label: 'In progress', badge: 'bg-info/15 text-info' },
+  completed: { label: 'Completed', badge: 'bg-accent/15 text-accent' },
+  delayed: { label: 'Delayed', badge: 'bg-warn/15 text-warn' },
 };

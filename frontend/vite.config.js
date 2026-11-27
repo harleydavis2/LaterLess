@@ -13,11 +13,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'LaterLess – Procrastination Tracker',
-        short_name: 'LaterLess',
-        description: 'Plan your day, track focus time and understand why you put things off.',
-        theme_color: '#0f766e',
-        background_color: '#fafaf9',
+        name: 'ProcrastiTrack – Make time count',
+        short_name: 'ProcrastiTrack',
+        description: 'Plan tasks, focus, and earn your scroll time. Make time count.',
+        theme_color: '#0f0e14',
+        background_color: '#0f0e14',
         display: 'standalone',
         start_url: '/',
         icons: [
