@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { STATUSES } from '../lib/constants.js';
 import { localDate } from '../lib/stats.js';
 
-export default function TaskForm({ task, onSave, onCancel }) {
+export default function TaskForm({ task, onSave, onCancel, cancelLabel = 'Cancel' }) {
   const editing = !!task.id;
   const [values, setValues] = useState({
     title: task.title ?? '',
@@ -87,7 +87,7 @@ export default function TaskForm({ task, onSave, onCancel }) {
       )}
       <div className="grid grid-cols-2 gap-3 pt-1">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </button>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? 'Saving…' : editing ? 'Save changes' : 'Add task'}

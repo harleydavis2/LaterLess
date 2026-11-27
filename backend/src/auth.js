@@ -4,6 +4,8 @@ import { promisify } from 'node:util';
 const scryptAsync = promisify(scrypt);
 const COOKIE = 'laterless_session';
 const SESSION_DAYS = 30;
+export const USER_FIELDS =
+  'u.id, u.name, u.email, u.created_at, u.username, u.timezone, u.daily_focus_goal, u.weekly_task_goal, u.daily_screen_limit, u.share_activity, u.onboarded_at';
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 
 export async function hashPassword(password) {
@@ -42,7 +44,7 @@ export function currentUser(db, req) {
   return (
     db
       .prepare(
-        `SELECT u.id, u.name, u.email, u.created_at FROM AuthSessions s JOIN Users u ON u.id = s.user_id
+        `SELECT ${USER_FIELDS} FROM AuthSessions s JOIN Users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND s.expires_at > ?`
       )
       .get(sha256(token), new Date().toISOString()) ?? null

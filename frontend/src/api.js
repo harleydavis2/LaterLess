@@ -84,7 +84,9 @@ export const api = {
   login: (credentials) => request('/auth/login', 'POST', credentials),
   logout: () => request('/auth/logout', 'POST'),
   changePassword: (current_password, new_password) => request('/auth/password', 'POST', { current_password, new_password }),
-  saveUser: (name) => request('/user', 'PUT', { name }),
+  // Pass a name string, or an object with any of the editable profile fields.
+  saveUser: (fields) => request('/user', 'PUT', typeof fields === 'string' ? { name: fields } : fields),
+  finishOnboarding: () => request('/user/onboarded', 'POST'),
   createTask: (task) => request('/tasks', 'POST', task),
   updateTask: (id, changes) => request(`/tasks/${id}`, 'PATCH', changes),
   deleteTask: (id) => request(`/tasks/${id}`, 'DELETE'),

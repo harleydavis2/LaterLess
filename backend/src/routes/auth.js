@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { endSession, hashPassword, requireAuth, startSession, verifyPassword } from '../auth.js';
+import { USER_FIELDS, endSession, hashPassword, requireAuth, startSession, verifyPassword } from '../auth.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (v) => (typeof v === 'string' ? v : '');
-const PUBLIC_FIELDS = 'id, name, email, created_at';
+const PUBLIC_FIELDS = USER_FIELDS.replaceAll('u.', '');
 
 // Slow down password guessing: 10 failed sign-ins per IP per 15 minutes.
 // shortcut: in-memory, resets on restart and isn't shared between instances; use a shared store if scaled out.

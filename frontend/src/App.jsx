@@ -17,6 +17,7 @@ import Circle from './pages/Circle.jsx';
 import Wallet from './pages/Wallet.jsx';
 import Challenges from './pages/Challenges.jsx';
 import Profile from './pages/Profile.jsx';
+import Onboarding from './pages/Onboarding.jsx';
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -112,6 +113,7 @@ export default function App() {
   if (!data && !error) return <Loading />;
   if (!data) return error.offline ? <OfflinePage onRetry={reload} /> : <ErrorState message={error.message} onRetry={reload} />;
   if (!data.user) return <Auth onDone={reload} />;
+  if (!data.user.onboarded_at && !data.offline) return <Onboarding user={data.user} onDone={reload} />;
 
   const Page = PAGES[page];
 

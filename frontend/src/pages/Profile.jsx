@@ -4,6 +4,7 @@ import { useApp } from '../App.jsx';
 import ProfileForm from '../components/ProfileForm.jsx';
 import InstallApp from '../components/InstallApp.jsx';
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
+import GoalsForm from '../components/GoalsForm.jsx';
 import { KEY as TIMER_KEY } from './Focus.jsx';
 
 export default function Profile() {
@@ -34,6 +35,18 @@ export default function Profile() {
           onSaved={async () => {
             await reload();
             setToast('Name saved.');
+          }}
+        />
+      </section>
+
+      <section className="card mb-4 p-4">
+        <h2 className="mb-3 text-base font-semibold">Goals and limits</h2>
+        <GoalsForm
+          key={`${user.daily_focus_goal}-${user.weekly_task_goal}-${user.daily_screen_limit}-${user.share_activity}`}
+          user={user}
+          onSaved={async () => {
+            await reload();
+            setToast('Goals saved.');
           }}
         />
       </section>

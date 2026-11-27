@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { SCREEN_LIMIT_DEFAULT } from './economy.js';
 import { fileURLToPath } from 'node:url';
 
 export const STATUSES = ['pending', 'in_progress', 'completed', 'delayed'];
@@ -15,6 +16,26 @@ export const REASONS = [
 
 const DEFAULT_PATH = fileURLToPath(new URL('../data/laterless.db', import.meta.url));
 
+/** Adds a column to an existing table if it isn't there yet (also upgrades older databases). */
+export function addColumn(db, table, column, definition) {
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+/** Runs fn inside one write transaction: everything commits, or nothing does. */
+export function transaction(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 export function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
@@ -26,5 +47,13 @@ export function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
              ALTER TABLE Users ADD COLUMN password_hash TEXT;
              CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON Users(email);`);
   }
+  addColumn(db, 'Users', 'username', 'TEXT');
+  addColumn(db, 'Users', 'timezone', 'TEXT');
+  addColumn(db, 'Users', 'daily_focus_goal', 'INTEGER NOT NULL DEFAULT 60');
+  addColumn(db, 'Users', 'weekly_task_goal', 'INTEGER NOT NULL DEFAULT 10');
+  addColumn(db, 'Users', 'daily_screen_limit', `INTEGER NOT NULL DEFAULT ${SCREEN_LIMIT_DEFAULT}`);
+  addColumn(db, 'Users', 'share_activity', 'INTEGER NOT NULL DEFAULT 0');
+  addColumn(db, 'Users', 'onboarded_at', 'TEXT');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON Users(username)');
   return db;
 }
