@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { WifiOff } from 'lucide-react';
+import { ChevronLeft, WifiOff } from 'lucide-react';
 import { api, clearCache, loadAll } from './api.js';
 import { focusByTask } from './lib/stats.js';
 import BottomNav from './components/BottomNav.jsx';
@@ -13,11 +13,18 @@ import Tasks from './pages/Tasks.jsx';
 import Focus, { KEY as TIMER_KEY } from './pages/Focus.jsx';
 import Insights from './pages/Insights.jsx';
 import Auth from './pages/Auth.jsx';
+import Circle from './pages/Circle.jsx';
+import Wallet from './pages/Wallet.jsx';
+import Challenges from './pages/Challenges.jsx';
+import Profile from './pages/Profile.jsx';
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
-const PAGES = { home: Home, tasks: Tasks, focus: Focus, insights: Insights };
+const PAGES = { home: Home, circle: Circle, wallet: Wallet, challenges: Challenges, profile: Profile, tasks: Tasks, focus: Focus, insights: Insights };
+// Sub-pages highlight their parent tab and get a back link.
+const PARENT = { tasks: 'home', focus: 'home', insights: 'profile' };
+const TAB_LABEL = { home: 'Home', profile: 'Profile' };
 const pageFromHash = () => {
   const page = location.hash.replace('#/', '');
   return page in PAGES ? page : 'home';
@@ -121,10 +128,15 @@ export default function App() {
             </span>
           </div>
         )}
+        {PARENT[page] && (
+          <a href={`#/${PARENT[page]}`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text">
+            <ChevronLeft className="size-4" aria-hidden /> {TAB_LABEL[PARENT[page]]}
+          </a>
+        )}
         <Page />
       </div>
 
-      <BottomNav current={page} />
+      <BottomNav current={PARENT[page] ?? page} />
 
       {toast && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-elevated px-4 py-3 text-sm text-white shadow-lg">

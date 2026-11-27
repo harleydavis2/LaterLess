@@ -1,15 +1,9 @@
-import { useState } from 'react';
-import { CalendarCheck, CircleUserRound, KeyRound, LogOut, Plus } from 'lucide-react';
+import { ArrowRight, BarChart3, CalendarCheck, ListTodo, Plus, Timer } from 'lucide-react';
 import { useApp } from '../App.jsx';
-import Modal from '../components/Modal.jsx';
-import ProfileForm from '../components/ProfileForm.jsx';
-import InstallApp from '../components/InstallApp.jsx';
-import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
 import TaskCard from '../components/TaskCard.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { WeeklyChart } from '../components/Charts.jsx';
 import { formatDuration, todaySummary, weekSummary, weeklyCompletions } from '../lib/stats.js';
-import { KEY as TIMER_KEY } from './Focus.jsx';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -26,24 +20,7 @@ function Stat({ label, value, tone = 'text-text' }) {
 }
 
 export default function Home() {
-  const { user, tasks, sessions, logs, reload, openTaskForm, signOut, askConfirm, setToast } = useApp();
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [changingPassword, setChangingPassword] = useState(false);
-  const closeProfile = () => {
-    setProfileOpen(false);
-    setChangingPassword(false);
-  };
-
-  const confirmSignOut = () => {
-    closeProfile();
-    if (!localStorage.getItem(TIMER_KEY)) return signOut();
-    askConfirm({
-      title: 'Sign out?',
-      message: 'Your focus timer is still running. Signing out discards that unsaved time.',
-      confirmLabel: 'Sign out',
-      onConfirm: signOut,
-    });
-  };
+  const { user, tasks, sessions, logs, openTaskForm } = useApp();
   const today = todaySummary(tasks);
   const week = weekSummary({ tasks, sessions, logs });
 
@@ -59,14 +36,6 @@ export default function Home() {
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" className="btn btn-primary px-3" onClick={() => openTaskForm({})}>
             <Plus className="size-4" aria-hidden /> Add task
-          </button>
-          <button
-            type="button"
-            onClick={() => setProfileOpen(true)}
-            aria-label="Profile and sign out"
-            className="grid size-10 place-items-center rounded-xl border border-line bg-surface text-soft hover:bg-surface-2"
-          >
-            <CircleUserRound className="size-5" />
           </button>
         </div>
       </header>
@@ -86,6 +55,19 @@ export default function Home() {
         <Stat label="Completed" value={today.completed} tone="text-accent" />
         <Stat label="Delayed" value={today.delayed} tone={today.delayed ? 'text-warn' : 'text-text'} />
       </div>
+
+      <a href="#/focus" className="card mb-6 flex items-center gap-3 p-4 hover:bg-surface-2">
+        <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent">
+          <Timer className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium">Start a focus session</span>
+          <span className="block truncate text-sm text-muted">
+            {today.list.find((t) => t.status !== 'completed')?.title ?? 'Pick a task and start the timer'}
+          </span>
+        </span>
+        <ArrowRight className="size-4 text-muted" aria-hidden />
+      </a>
 
       <section aria-labelledby="today-heading" className="mb-6">
         <h2 id="today-heading" className="mb-3 text-base font-semibold">
@@ -111,6 +93,15 @@ export default function Home() {
         )}
       </section>
 
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <a href="#/tasks" className="btn btn-secondary">
+          <ListTodo className="size-4" aria-hidden /> All tasks
+        </a>
+        <a href="#/insights" className="btn btn-secondary">
+          <BarChart3 className="size-4" aria-hidden /> Insights
+        </a>
+      </div>
+
       <section aria-labelledby="week-heading" className="card p-4">
         <h2 id="week-heading" className="text-base font-semibold">
           This week
@@ -129,44 +120,6 @@ export default function Home() {
         </dl>
         <WeeklyChart data={weeklyCompletions(tasks)} height={130} />
       </section>
-
-      <Modal open={profileOpen} onClose={closeProfile} title="Your profile">
-        {profileOpen && (
-          <>
-            <p className="mb-4 text-sm text-muted">
-              Signed in as <span className="font-medium text-text">{user.email}</span>
-            </p>
-            <ProfileForm
-              initialName={user.name}
-              submitLabel="Save name"
-              onSaved={async () => {
-                await reload();
-                setProfileOpen(false);
-              }}
-            />
-            <div className="mt-5 border-t border-line pt-4">
-              {changingPassword ? (
-                <ChangePasswordForm
-                  onDone={() => {
-                    closeProfile();
-                    setToast('Password updated.');
-                  }}
-                />
-              ) : (
-                <button type="button" className="btn btn-secondary w-full" onClick={() => setChangingPassword(true)}>
-                  <KeyRound className="size-4" aria-hidden /> Change password
-                </button>
-              )}
-            </div>
-            <div className="mt-3">
-              <InstallApp />
-            </div>
-            <button type="button" className="btn btn-secondary mt-3 w-full" onClick={confirmSignOut}>
-              <LogOut className="size-4" aria-hidden /> Sign out
-            </button>
-          </>
-        )}
-      </Modal>
     </>
   );
 }
