@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { STATUSES } from '../lib/constants.js';
+import { REWARD_MAX, STATUSES, suggestReward } from '../lib/constants.js';
 import { localDate } from '../lib/stats.js';
 
 export default function TaskForm({ task, onSave, onCancel, cancelLabel = 'Cancel' }) {
@@ -11,16 +11,24 @@ export default function TaskForm({ task, onSave, onCancel, cancelLabel = 'Cancel
     estimated_duration: task.estimated_duration ?? 30,
     status: task.status ?? 'pending',
   });
+  // The reward follows the estimate (blueprint scale) until the user picks their own.
+  const [reward, setReward] = useState(task.reward_minutes ?? suggestReward(30));
+  const [rewardTouched, setRewardTouched] = useState(editing);
+  const locked = !!task.rewarded_at;
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
-  const set = (key) => (e) => setValues({ ...values, [key]: e.target.value });
+  const set = (key) => (e) => {
+    const next = { ...values, [key]: e.target.value };
+    setValues(next);
+    if (key === 'estimated_duration' && !rewardTouched && Number(e.target.value) > 0) setReward(suggestReward(Number(e.target.value)));
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      await onSave({ ...values, estimated_duration: Number(values.estimated_duration) });
+      await onSave({ ...values, estimated_duration: Number(values.estimated_duration), reward_minutes: Number(reward) });
     } catch (err) {
       setError(err.message);
       setSaving(false);
@@ -65,6 +73,33 @@ export default function TaskForm({ task, onSave, onCancel, cancelLabel = 'Cancel
             onChange={set('estimated_duration')}
           />
         </div>
+      </div>
+      <div>
+        <label htmlFor="reward_minutes" className="label">
+          Reward (min)
+        </label>
+        <input
+          id="reward_minutes"
+          type="number"
+          inputMode="numeric"
+          className="input"
+          min={0}
+          max={REWARD_MAX}
+          step={1}
+          disabled={locked}
+          value={reward}
+          onChange={(e) => {
+            setRewardTouched(true);
+            setReward(e.target.value);
+          }}
+        />
+        <p className="mt-1 text-xs text-muted">
+          {locked
+            ? 'Already earned, so the reward is locked.'
+            : Number(reward) > 0
+              ? `Finishing this earns ${Number(reward)} min of scroll time.`
+              : 'No reward for this task.'}
+        </p>
       </div>
       {editing && (
         <div>

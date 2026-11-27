@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, CalendarCheck, ListTodo, Plus, Timer } from 'lucide-react';
+import { ArrowRight, BarChart3, CalendarCheck, ListTodo, Plus, Timer, Wallet } from 'lucide-react';
 import { useApp } from '../App.jsx';
 import TaskCard from '../components/TaskCard.jsx';
 import { EmptyState } from '../components/States.jsx';
@@ -20,7 +20,7 @@ function Stat({ label, value, tone = 'text-text' }) {
 }
 
 export default function Home() {
-  const { user, tasks, sessions, logs, openTaskForm } = useApp();
+  const { user, tasks, sessions, logs, wallet, openTaskForm } = useApp();
   const today = todaySummary(tasks);
   const week = weekSummary({ tasks, sessions, logs });
 
@@ -65,6 +65,17 @@ export default function Home() {
           <span className="block truncate text-sm text-muted">
             {today.list.find((t) => t.status !== 'completed')?.title ?? 'Pick a task and start the timer'}
           </span>
+        </span>
+        <ArrowRight className="size-4 text-muted" aria-hidden />
+      </a>
+
+      <a href="#/wallet" className="card mb-6 flex items-center gap-3 p-4 hover:bg-surface-2">
+        <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent">
+          <Wallet className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium tabular-nums">{wallet.balances.available} min available</span>
+          <span className="block text-sm text-muted tabular-nums">Earned this week: {wallet.balances.earnedWeek} min</span>
         </span>
         <ArrowRight className="size-4 text-muted" aria-hidden />
       </a>

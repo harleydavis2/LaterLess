@@ -47,6 +47,24 @@ CREATE TABLE IF NOT EXISTS ProcrastinationLogs (
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- The earned-minutes ledger. Balances are SUMs of these rows; rows are only ever added by the server.
+-- available_delta / reserved_delta are minutes (reserved = held for a gift that is waiting to be accepted).
+CREATE TABLE IF NOT EXISTS WalletTransactions (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id          INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  type             TEXT NOT NULL CHECK (type IN (
+                     'TASK_REWARD', 'SCREEN_TIME_SPENT', 'GIFT_RESERVED', 'GIFT_ACCEPTED',
+                     'GIFT_RECEIVED', 'GIFT_DECLINED', 'GIFT_CANCELLED', 'GIFT_EXPIRED')),
+  available_delta  INTEGER NOT NULL DEFAULT 0,
+  reserved_delta   INTEGER NOT NULL DEFAULT 0,
+  task_id          INTEGER REFERENCES Tasks(id) ON DELETE SET NULL,
+  gift_id          INTEGER,
+  label            TEXT NOT NULL,                 -- text snapshot, kept even if the task is deleted
+  idempotency_key  TEXT UNIQUE,                   -- a repeated request with the same key is ignored
+  created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_wallet_user ON WalletTransactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_user ON Tasks(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_task ON FocusSessions(task_id);
 CREATE INDEX IF NOT EXISTS idx_logs_task ON ProcrastinationLogs(task_id);

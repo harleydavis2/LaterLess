@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Hourglass, Pencil, Timer, Trash2 } from 'lucide-react';
+import { CalendarDays, Check, Coins, Hourglass, Pencil, Timer, Trash2 } from 'lucide-react';
 import { useApp } from '../App.jsx';
 import { api } from '../api.js';
 import { STATUSES } from '../lib/constants.js';
@@ -25,7 +25,7 @@ function Action({ icon: Icon, label, onClick, danger }) {
 }
 
 export default function TaskCard({ task }) {
-  const { act, focus, openTaskForm, openDelay, askConfirm } = useApp();
+  const { act, completeTask, focus, openTaskForm, openDelay, askConfirm } = useApp();
   const done = task.status === 'completed';
   const overdue = !done && task.due_date < localDate();
   const worked = focus[task.id];
@@ -36,7 +36,21 @@ export default function TaskCard({ task }) {
         <button
           type="button"
           aria-label={done ? `Mark "${task.title}" as not completed` : `Mark "${task.title}" as completed`}
-          onClick={() => act(() => api.updateTask(task.id, { status: done ? 'pending' : 'completed' }))}
+          onClick={() =>
+            done
+              ? act(() => api.updateTask(task.id, { status: 'pending' }))
+              : askConfirm({
+                  title: `Mark "${task.title}" complete?`,
+                  message: task.rewarded_at
+                    ? 'Its reward was already paid, so you will not earn it twice.'
+                    : task.reward_minutes
+                      ? `You'll earn ${task.reward_minutes} minutes of scrolling time.`
+                      : 'This task has no reward.',
+                  confirmLabel: 'Mark complete',
+                  tone: 'primary',
+                  onConfirm: () => completeTask(task),
+                })
+          }
           className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors ${
             done ? 'border-accent bg-accent-strong text-white' : 'border-line-strong hover:border-accent'
           }`}
@@ -60,6 +74,12 @@ export default function TaskCard({ task }) {
               {task.estimated_duration}m planned
               {worked ? ` · ${formatDuration(worked)} worked` : ''}
             </span>
+            {task.reward_minutes > 0 && (
+              <span className={`inline-flex items-center gap-1 ${task.rewarded_at ? 'text-success' : 'text-accent'}`}>
+                <Coins className="size-3.5" aria-hidden />
+                {task.rewarded_at ? `Earned ${task.reward_minutes} min` : `+${task.reward_minutes} min`}
+              </span>
+            )}
           </div>
         </div>
       </div>

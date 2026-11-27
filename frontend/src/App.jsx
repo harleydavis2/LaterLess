@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { ChevronLeft, WifiOff } from 'lucide-react';
 import { api, clearCache, loadAll } from './api.js';
 import { focusByTask } from './lib/stats.js';
+import { DAILY_EARN_CAP } from './lib/constants.js';
 import BottomNav from './components/BottomNav.jsx';
 import Modal from './components/Modal.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
@@ -70,9 +71,9 @@ export default function App() {
   const act = useCallback(
     async (fn) => {
       try {
-        await fn();
+        const result = await fn();
         await reload();
-        return true;
+        return result ?? true;
       } catch (err) {
         setToast(err.status === 401 ? 'Your session ended. Please sign in again.' : err.message);
         if (err.status === 401) reload();
@@ -80,6 +81,26 @@ export default function App() {
       }
     },
     [reload]
+  );
+
+  // Marks a task complete and tells the user what it earned.
+  const completeTask = useCallback(
+    async (task) => {
+      const res = await act(() => api.updateTask(task.id, { status: 'completed' }));
+      if (!res) return false;
+      const r = res.reward;
+      setToast(
+        !r
+          ? 'Task complete. Nice work.'
+          : r.credited === 0
+            ? `Task complete. You've reached today's ${DAILY_EARN_CAP}-minute earning cap. It resets tomorrow.`
+            : r.capped
+              ? `Task complete. You earned ${r.credited} of ${res.reward_minutes} minutes, because of today's ${DAILY_EARN_CAP}-minute earning cap.`
+              : `Task complete. You earned ${r.credited} minutes. Nice work.`
+      );
+      return true;
+    },
+    [act]
   );
 
   // Also wipes this device's cached data and any running timer, so the next person starts clean.
@@ -101,13 +122,14 @@ export default function App() {
         focus: focusByTask(data.sessions),
         reload,
         act,
+        completeTask,
         signOut,
         setToast,
         openTaskForm: setTaskForm,
         openDelay: setDelayTask,
         askConfirm: setConfirm,
       },
-    [data, reload, act, signOut]
+    [data, reload, act, completeTask, signOut]
   );
 
   if (!data && !error) return <Loading />;

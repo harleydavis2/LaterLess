@@ -68,14 +68,15 @@ async function getWithCache(path) {
 
 export async function loadAll() {
   const user = await getWithCache('/user');
-  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], offline: user.offline };
-  const [tasks, sessions, logs] = await Promise.all(['/tasks', '/sessions', '/logs'].map(getWithCache));
+  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, offline: user.offline };
+  const [tasks, sessions, logs, wallet] = await Promise.all(['/tasks', '/sessions', '/logs', '/wallet'].map(getWithCache));
   return {
     user: user.data,
     tasks: tasks.data,
     sessions: sessions.data,
     logs: logs.data,
-    offline: [user, tasks, sessions, logs].some((r) => r.offline),
+    wallet: wallet.data,
+    offline: [user, tasks, sessions, logs, wallet].some((r) => r.offline),
   };
 }
 

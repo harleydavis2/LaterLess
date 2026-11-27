@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { SCREEN_LIMIT_DEFAULT } from './economy.js';
+import { REWARD_MAX, REWARD_MIN, SCREEN_LIMIT_DEFAULT } from './economy.js';
 import { fileURLToPath } from 'node:url';
 
 export const STATUSES = ['pending', 'in_progress', 'completed', 'delayed'];
@@ -55,5 +55,7 @@ export function openDb(file = process.env.DB_PATH || DEFAULT_PATH) {
   addColumn(db, 'Users', 'share_activity', 'INTEGER NOT NULL DEFAULT 0');
   addColumn(db, 'Users', 'onboarded_at', 'TEXT');
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON Users(username)');
+  addColumn(db, 'Tasks', 'reward_minutes', `INTEGER NOT NULL DEFAULT 0 CHECK (reward_minutes BETWEEN ${REWARD_MIN} AND ${REWARD_MAX})`);
+  addColumn(db, 'Tasks', 'rewarded_at', 'TEXT');
   return db;
 }

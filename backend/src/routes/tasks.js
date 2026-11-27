@@ -1,7 +1,9 @@
 import { Router } from 'express';
-import { STATUSES } from '../db.js';
+import { STATUSES, transaction } from '../db.js';
+import { REWARD_MAX, REWARD_MIN } from '../economy.js';
+import { awardTask } from '../wallet.js';
 
-const FIELDS = ['title', 'description', 'due_date', 'estimated_duration', 'status'];
+const FIELDS = ['title', 'description', 'due_date', 'estimated_duration', 'status', 'reward_minutes'];
 
 function validateTask(t) {
   if (typeof t.title !== 'string' || !t.title.trim()) return 'Title is required';
@@ -12,6 +14,8 @@ function validateTask(t) {
     return 'Due date must be a valid date (YYYY-MM-DD)';
   if (!Number.isInteger(t.estimated_duration) || t.estimated_duration < 1 || t.estimated_duration > 1440)
     return 'Estimated duration must be a whole number of minutes between 1 and 1440';
+  if (!Number.isInteger(t.reward_minutes) || t.reward_minutes < REWARD_MIN || t.reward_minutes > REWARD_MAX)
+    return `Reward must be a whole number of minutes between ${REWARD_MIN} and ${REWARD_MAX}`;
   if (!STATUSES.includes(t.status)) return `Status must be one of: ${STATUSES.join(', ')}`;
   return null;
 }
@@ -32,24 +36,29 @@ export default function taskRoutes(db) {
   });
 
   r.post('/', (req, res) => {
-    const t = { description: null, status: 'pending', ...pick(req.body) };
+    const t = { description: null, status: 'pending', reward_minutes: 0, ...pick(req.body) };
     const error = validateTask(t);
     if (error) return res.status(400).json({ error });
-    const { lastInsertRowid } = db
-      .prepare(
-        `INSERT INTO Tasks (user_id, title, description, due_date, estimated_duration, status, completed_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        req.user.id,
-        t.title.trim(),
-        t.description?.trim() || null,
-        t.due_date,
-        t.estimated_duration,
-        t.status,
-        t.status === 'completed' ? new Date().toISOString() : null
-      );
-    res.status(201).json(find(lastInsertRowid, req.user.id));
+    const { task, reward } = transaction(db, () => {
+      const { lastInsertRowid } = db
+        .prepare(
+          `INSERT INTO Tasks (user_id, title, description, due_date, estimated_duration, status, reward_minutes, completed_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          req.user.id,
+          t.title.trim(),
+          t.description?.trim() || null,
+          t.due_date,
+          t.estimated_duration,
+          t.status,
+          t.reward_minutes,
+          t.status === 'completed' ? new Date().toISOString() : null
+        );
+      const created = find(lastInsertRowid, req.user.id);
+      return { reward: awardTask(db, req.user, created), task: find(lastInsertRowid, req.user.id) };
+    });
+    res.status(201).json({ ...task, reward });
   });
 
   // Partial update: merge the sent fields over the stored task, then validate the result.
@@ -59,13 +68,19 @@ export default function taskRoutes(db) {
     const t = { ...existing, ...pick(req.body) };
     const error = validateTask(t);
     if (error) return res.status(400).json({ error });
+    if (existing.rewarded_at && t.reward_minutes !== existing.reward_minutes)
+      return res.status(400).json({ error: 'The reward is locked once it has been earned' });
     const completedAt =
       t.status !== 'completed' ? null : existing.status === 'completed' ? existing.completed_at : new Date().toISOString();
-    db.prepare(
-      `UPDATE Tasks SET title = ?, description = ?, due_date = ?, estimated_duration = ?, status = ?, completed_at = ?
-       WHERE id = ?`
-    ).run(t.title.trim(), t.description?.trim() || null, t.due_date, t.estimated_duration, t.status, completedAt, existing.id);
-    res.json(find(existing.id, req.user.id));
+    const { task, reward } = transaction(db, () => {
+      db.prepare(
+        `UPDATE Tasks SET title = ?, description = ?, due_date = ?, estimated_duration = ?, status = ?, reward_minutes = ?, completed_at = ?
+         WHERE id = ?`
+      ).run(t.title.trim(), t.description?.trim() || null, t.due_date, t.estimated_duration, t.status, t.reward_minutes, completedAt, existing.id);
+      // Un-completing never takes the reward back, and re-completing never pays it again (rewarded_at stays set).
+      return { reward: awardTask(db, req.user, find(existing.id, req.user.id)), task: find(existing.id, req.user.id) };
+    });
+    res.json({ ...task, reward });
   });
 
   // Sessions and procrastination logs are removed with the task (ON DELETE CASCADE).

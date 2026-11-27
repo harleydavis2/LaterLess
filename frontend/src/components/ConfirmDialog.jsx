@@ -1,6 +1,6 @@
 import Modal from './Modal.jsx';
 
-export default function ConfirmDialog({ open, onClose, title, message, confirmLabel = 'Delete', onConfirm }) {
+export default function ConfirmDialog({ open, onClose, title, message, confirmLabel = 'Delete', onConfirm, tone = 'danger' }) {
   return (
     <Modal open={open} onClose={onClose} title={title}>
       <p className="text-sm text-soft">{message}</p>
@@ -10,7 +10,7 @@ export default function ConfirmDialog({ open, onClose, title, message, confirmLa
         </button>
         <button
           type="button"
-          className="btn btn-danger"
+          className={`btn ${tone === 'danger' ? 'btn-danger' : 'btn-primary'}`}
           onClick={() => {
             onClose();
             onConfirm();

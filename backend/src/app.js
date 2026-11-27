@@ -7,6 +7,7 @@ import userRoutes from './routes/user.js';
 import taskRoutes from './routes/tasks.js';
 import sessionRoutes from './routes/sessions.js';
 import logRoutes from './routes/logs.js';
+import walletRoutes from './routes/wallet.js';
 
 const DIST = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
 
@@ -29,6 +30,7 @@ export function createApp(db) {
   app.use('/api/tasks', requireAuth(db), taskRoutes(db));
   app.use('/api/sessions', requireAuth(db), sessionRoutes(db));
   app.use('/api/logs', requireAuth(db), logRoutes(db));
+  app.use('/api/wallet', requireAuth(db), walletRoutes(db));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   // After `npm run build` in frontend/, serve the PWA from the same origin.

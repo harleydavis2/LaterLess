@@ -22,7 +22,7 @@ const clock = (ms) => {
 };
 
 export default function Focus() {
-  const { tasks, sessions, act, setToast, openTaskForm, askConfirm } = useApp();
+  const { tasks, sessions, act, completeTask, setToast, openTaskForm, askConfirm } = useApp();
   const [timer, setTimerState] = useState(loadTimer);
   const [now, setNow] = useState(Date.now);
   const [selected, setSelected] = useState('');
@@ -143,7 +143,7 @@ export default function Focus() {
               {saved.task && saved.task.status !== 'completed' && (
                 <button
                   className="btn btn-primary mt-3 w-full"
-                  onClick={async () => (await act(() => api.updateTask(saved.task.id, { status: 'completed' }))) && setSaved(null)}
+                  onClick={async () => (await completeTask(saved.task)) && setSaved(null)}
                 >
                   Mark task as completed
                 </button>
