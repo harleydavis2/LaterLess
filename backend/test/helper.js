@@ -8,10 +8,10 @@ export async function startServer() {
   const base = `http://localhost:${server.address().port}/api`;
   const client = () => {
     let cookie = '';
-    return async (method, path, body) => {
+    return async (method, path, body, headers = {}) => {
       const res = await fetch(base + path, {
         method,
-        headers: { 'Content-Type': 'application/json', cookie },
+        headers: { 'Content-Type': 'application/json', cookie, ...headers },
         body: body && JSON.stringify(body),
       });
       const set = res.headers.get('set-cookie');

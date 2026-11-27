@@ -64,6 +64,18 @@ CREATE TABLE IF NOT EXISTS WalletTransactions (
   created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
+-- Self-reported recreational screen time. 'wallet' = paid for with earned minutes, 'unplanned' = already happened.
+CREATE TABLE IF NOT EXISTS ScreenTimeLogs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+  minutes     INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 600),
+  category    TEXT NOT NULL CHECK (category IN ('social', 'video', 'games', 'browsing', 'other')),
+  source      TEXT NOT NULL CHECK (source IN ('wallet', 'unplanned')),
+  note        TEXT,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_usage_user ON ScreenTimeLogs(user_id);
 CREATE INDEX IF NOT EXISTS idx_wallet_user ON WalletTransactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_user ON Tasks(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_task ON FocusSessions(task_id);

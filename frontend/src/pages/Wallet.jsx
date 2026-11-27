@@ -1,7 +1,10 @@
-import { Wallet as WalletIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Minus, Wallet as WalletIcon } from 'lucide-react';
 import { useApp } from '../App.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { TX_TYPES } from '../lib/constants.js';
+import Modal from '../components/Modal.jsx';
+import UseTimeForm from '../components/UseTimeForm.jsx';
 
 const dayLabel = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 const timeLabel = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -28,8 +31,11 @@ export function Amount({ tx }) {
 }
 
 export default function Wallet() {
-  const { wallet } = useApp();
+  const { wallet, reload, setToast } = useApp();
+  const [sheet, setSheet] = useState(null); // null | 'spend' | 'log'
   const b = wallet.balances;
+  const u = wallet.usage;
+  const pct = Math.min(100, Math.round((u.total / u.limit) * 100));
 
   // Group the history by local day, newest first.
   const days = [];
@@ -55,6 +61,34 @@ export default function Wallet() {
         </div>
       </section>
 
+      <div className="mb-6 grid gap-3">
+        <button type="button" className="btn btn-primary" disabled={b.available < 1} onClick={() => setSheet('spend')}>
+          <Minus className="size-4" aria-hidden /> Use time
+        </button>
+        {b.available < 1 && <p className="-mt-1 text-center text-xs text-muted">Complete a task to earn minutes you can use.</p>}
+        <button type="button" className="text-sm text-muted hover:text-text" onClick={() => setSheet('log')}>
+          Log time I already spent
+        </button>
+      </div>
+
+      <section aria-labelledby="usage-heading" className="card mb-6 p-4">
+        <div className="flex items-baseline justify-between">
+          <h2 id="usage-heading" className="text-base font-semibold">
+            Today's screen time
+          </h2>
+          <span className="text-xs text-muted">Self-reported</span>
+        </div>
+        <p className="mt-2 text-sm tabular-nums">
+          <span className="text-2xl font-semibold">{u.total}</span> of {u.limit} min
+        </p>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={u.total} aria-valuemin={0} aria-valuemax={u.limit} aria-label="Screen time used today">
+          <div className="h-full rounded-full bg-accent-strong transition-[width]" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-2 text-xs text-muted tabular-nums">
+          {u.wallet} min from your wallet · {u.unplanned} min logged separately
+        </p>
+      </section>
+
       <h2 className="mb-3 text-base font-semibold">History</h2>
       {days.length ? (
         days.map((d) => (
@@ -78,6 +112,21 @@ export default function Wallet() {
       ) : (
         <EmptyState icon={WalletIcon} title="Nothing here yet" text="Finish a task that has a reward and your minutes show up here." />
       )}
+
+      <Modal open={!!sheet} onClose={() => setSheet(null)} title={sheet === 'spend' ? 'Use scrolling time' : 'Log time already spent'}>
+        {sheet && (
+          <UseTimeForm
+            mode={sheet}
+            wallet={wallet}
+            onCancel={() => setSheet(null)}
+            onDone={async (message) => {
+              await reload();
+              setSheet(null);
+              setToast(message);
+            }}
+          />
+        )}
+      </Modal>
     </>
   );
 }

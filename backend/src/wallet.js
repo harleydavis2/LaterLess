@@ -4,6 +4,7 @@ import { DAILY_EARN_CAP, localDay } from './economy.js';
 // and the only way to change them is to add a transaction here on the server.
 
 const DAY_MS = 864e5;
+export const CATEGORIES = ['social', 'video', 'games', 'browsing', 'other'];
 
 /**
  * Adds one ledger row. If `key` was already used, nothing happens and false is returned,
@@ -67,6 +68,17 @@ export function awardTask(db, user, task) {
   post(db, { userId: user.id, type: 'TASK_REWARD', available: credited, taskId: task.id, label: task.title, key: `task:${task.id}` });
   db.prepare('UPDATE Tasks SET rewarded_at = ? WHERE id = ?').run(new Date().toISOString(), task.id);
   return { credited, capped: credited < task.reward_minutes };
+}
+
+/** Screen time logged today (the user's own calendar day), split by where it came from. */
+export function usageToday(db, user, now = new Date()) {
+  const today = localDay(user.timezone, now);
+  const rows = db
+    .prepare('SELECT minutes, source, created_at FROM ScreenTimeLogs WHERE user_id = ? AND created_at >= ?')
+    .all(user.id, new Date(now.getTime() - 2 * DAY_MS).toISOString());
+  const out = { wallet: 0, unplanned: 0 };
+  for (const row of rows) if (localDay(user.timezone, new Date(row.created_at)) === today) out[row.source] += row.minutes;
+  return { ...out, total: out.wallet + out.unplanned, limit: user.daily_screen_limit };
 }
 
 export function recentTransactions(db, userId, limit = 100) {

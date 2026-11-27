@@ -30,12 +30,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, method = 'GET', body) {
+async function request(path, method = 'GET', body, extraHeaders) {
   let res;
   try {
     res = await fetch(`/api${path}`, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: body ? { 'Content-Type': 'application/json', ...extraHeaders } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -68,15 +68,16 @@ async function getWithCache(path) {
 
 export async function loadAll() {
   const user = await getWithCache('/user');
-  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, offline: user.offline };
-  const [tasks, sessions, logs, wallet] = await Promise.all(['/tasks', '/sessions', '/logs', '/wallet'].map(getWithCache));
+  if (!user.data) return { user: null, tasks: [], sessions: [], logs: [], wallet: null, usageLog: [], offline: user.offline };
+  const [tasks, sessions, logs, wallet, usage] = await Promise.all(['/tasks', '/sessions', '/logs', '/wallet', '/usage?days=14'].map(getWithCache));
   return {
     user: user.data,
     tasks: tasks.data,
     sessions: sessions.data,
     logs: logs.data,
     wallet: wallet.data,
-    offline: [user, tasks, sessions, logs, wallet].some((r) => r.offline),
+    usageLog: usage.data,
+    offline: [user, tasks, sessions, logs, wallet, usage].some((r) => r.offline),
   };
 }
 
@@ -93,4 +94,7 @@ export const api = {
   deleteTask: (id) => request(`/tasks/${id}`, 'DELETE'),
   createSession: (session) => request('/sessions', 'POST', session),
   createLog: (log) => request('/logs', 'POST', log),
+  // The key makes a repeated tap or retry spend only once.
+  spendTime: (body, key) => request('/usage/spend', 'POST', body, { 'Idempotency-Key': key }),
+  logUsage: (body) => request('/usage', 'POST', body),
 };
